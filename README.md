@@ -51,11 +51,7 @@ return a;
 ```
 
 ## To-Do List
-- Napraw nawiasy `(` `)` w obliczeniach
+- W interpreterze zwracanie krotek a nie intów, inty są dobre jak chcemy znać powód zakończenia a nie gdy chcemy wynik.
 - Dodaj funkcje
 - Dodaj losowanie
 - Dodaj wczytywanie wartości z terminala (inputy)
-
----
-README został poprawiony, aby linie się pokrywały i wyglądały bardziej estetycznie. 🚀
-

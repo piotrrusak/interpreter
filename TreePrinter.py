@@ -105,9 +105,12 @@ class TreePrinter:
 
     @addToClass(AST.BinExpr)
     def printTree(self, indent=0):
-        print(f"{'|  ' * indent}{self.op}")
-        self.left.printTree(indent + 1)
-        self.right.printTree(indent + 1)
+        if self.left == "(":
+            self.op.printTree(indent)
+        else:
+            print(f"{'|  ' * indent}{self.op}")
+            self.left.printTree(indent + 1)
+            self.right.printTree(indent + 1)
 
     @addToClass(AST.ForLoop)
     def printTree(self, indent=0):

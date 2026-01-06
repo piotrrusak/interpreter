@@ -4,8 +4,9 @@ from sly import Parser
 import TreePrinter
 
 class MyParser(Parser):
+
     tokens = MyScanner.tokens
-    debugfile = 'parser.out'
+    # debugfile = 'debug/parser.out'
 
     precedence = (
         ('nonassoc', IFX),
@@ -195,12 +196,6 @@ class MyParser(Parser):
     )
     def expr(self, p):
         return AST.TransposeRef(p[0], lineno=p.lineno)
-
-    # @_(
-    #     'referance'
-    # )
-    # def expr(self, p):
-    #     return AST.Expr(p[0], lineno=p.lineno)
 
     @_(
         'expr ADD expr',

@@ -82,9 +82,10 @@ class Interpreter(object):
 
         for i in range(start, end):
             flag = self.visit(instructions)
-            print("for", flag)
-            if flag == 1 or flag == 2:
+            if flag == 1:
                 return flag
+            elif flag == 2:
+                break
 
             instructions = node.instructions
             self.symbol_table.put(ref, i+1)
@@ -131,6 +132,7 @@ class Interpreter(object):
 
     @when(AST.ReturnStatement)
     def visit(self, node):
+        print(f"Return: ", self.visit(node.value))
         return 1
 
     @when(AST.BreakStatement)
@@ -147,6 +149,9 @@ class Interpreter(object):
 
     @when(AST.BinExpr)
     def visit(self, node):
+        
+        if node.left == "(":
+            return self.visit(node.op)
 
         left = self.visit(node.left)
         op = node.op
@@ -241,32 +246,49 @@ class Interpreter(object):
 if __name__ == '__main__':
 
     EXAMPLES = [
-        # "ex1",
+        "ex1",
         # "ex2",
         # "ex3",
-        "ex4"
+        # "ex4"
     ]
 
     for example in EXAMPLES:
-        with open(f"./z2/{example}.txt", "r") as f:
+        with open(f"examples/{example}", "r") as f:
 
             print(f"+++++++++++++++++++++++++++++++")
-            print(f"RUNNING {example}")
+            print(f"START {example}")
             print(f"+++++++++++++++++++++++++++++++")
+
             data = f.read()
 
             lexer = MyScanner()
             parser = MyParser()
             interpreter = Interpreter()
 
+            print(f"+++++++++++++++++++++++++++++++")
+            print(f"TOKENS")
+            print(f"+++++++++++++++++++++++++++++++")
+
             tokens = lexer.tokenize(data)
 
-            for tok in tokens:
-                print(f"({tok.lineno}): {tok.type}({tok.value})")
+            for token in tokens:
+                print(f"({token.lineno}): {token.type}({token.value})")
 
             ast = parser.parse(lexer.tokenize(data))
+
+            print(f"+++++++++++++++++++++++++++++++")
+            print(f"AST")
+            print(f"+++++++++++++++++++++++++++++++")
+
             ast.printTree()
 
             print(f"+++++++++++++++++++++++++++++++")
+            print(f"OUTPUT")
+            print(f"+++++++++++++++++++++++++++++++")
 
-            interpreter.visit(ast)
+            print(interpreter.visit(ast))
+            print(ast)
+
+            print(f"+++++++++++++++++++++++++++++++")
+            print(f"END")
+            print(f"+++++++++++++++++++++++++++++++")
