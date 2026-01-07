@@ -4,6 +4,17 @@ from sly import Lexer
 class MyScanner(Lexer):
     def __init__(self):
         self.nesting_level = 0
+    
+    def __call__(self, data, **kwargs):
+        tokens = self.tokenize(data)
+
+        if "d" in kwargs.keys() and kwargs["d"]:
+            for token in tokens:
+                print(f"({token.lineno}): {token.type}({token.value})")
+            if (self.nesting_level != 0):
+                print("Error: braces are not nested correctly")
+        
+        return tokens
 
     tokens = {
         ID,
@@ -121,16 +132,3 @@ class MyScanner(Lexer):
     @_(r'[\d\.\?]+[a-zA-Z]*')
     def bad_token(self, t):
         print(f"ERROR: Unknown token at line {self.lineno}: {t.value}")
-
-if __name__ == "__main__":
-    with open("z2/ex3.txt") as f:
-        data = f.read()
-
-        lexer = MyScanner()
-        tokens = lexer.tokenize(data)
-
-        for tok in tokens:
-            print(f"({tok.lineno}): {tok.type}({tok.value})")
-
-        if (lexer.nesting_level != 0):
-            print("Error: braces are not nested correctly")

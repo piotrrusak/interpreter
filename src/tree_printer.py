@@ -1,5 +1,6 @@
 from __future__ import print_function
-import AST
+
+import src.AST as AST
 
 
 def addToClass(cls):
@@ -147,10 +148,12 @@ class TreePrinter:
     @addToClass(AST.BreakStatement)
     def printTree(self, indent=0):
         print(f"{'|  ' * indent}BREAK")
+        print(f"{'|  ' * (indent + 1)}{self.value}")
 
     @addToClass(AST.ContinueStatement)
     def printTree(self, indent=0):
         print(f"{'|  ' * indent}CONTINUE")
+        print(f"{'|  ' * (indent + 1)}{self.value}")
 
     @addToClass(AST.ReturnStatement)
     def printTree(self, indent=0):

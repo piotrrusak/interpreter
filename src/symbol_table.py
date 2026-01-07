@@ -13,3 +13,6 @@ class SymbolTable():
     def get(self, name):
         symbol = self.symbols[name]
         return symbol
+    
+    def __str__(self):
+        return str(self.symbols)

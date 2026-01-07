@@ -118,12 +118,14 @@ class Print(Node):
         self.value = value
 
 class BreakStatement(Node):
-    def __init__(self, lineno):
+    def __init__(self, value, lineno):
         super().__init__(lineno)
+        self.value = value
 
 class ContinueStatement(Node):
-    def __init__(self, lineno):
+    def __init__(self, value, lineno):
         super().__init__(lineno)
+        self.value = value
 
 class ReturnStatement(Node):
     def __init__(self, value, lineno):

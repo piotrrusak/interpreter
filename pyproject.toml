@@ -1,0 +1,17 @@
+[project]
+name = "interpreter"
+version = "1.0"
+requires-python = "==3.13.9"
+readme = "README.md"
+dependencies = [
+    "sly==0.5",
+    "numpy==2.4.0",
+    "click==8.3.1",
+]
+
+[project.scripts]
+interpreter = "main:cli"
+
+[build-system]
+requires = ["pdm-backend"]
+build-backend = "pdm.backend"

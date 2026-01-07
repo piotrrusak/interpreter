@@ -1,12 +1,26 @@
-from MyScanner import MyScanner
-import AST
 from sly import Parser
-import TreePrinter
+
+
+from src.my_scanner import MyScanner
+import src.AST as AST
+import src.tree_printer
 
 class MyParser(Parser):
 
+    def __init__(self):
+        self.lexer = MyScanner()
+
+    def __call__(self, data, **kwargs):
+        ast = self.parse(self.lexer.tokenize(data))
+
+        if "d" in kwargs.keys() and kwargs["d"]:
+            ast.printTree()
+        
+        return ast
+        
+
     tokens = MyScanner.tokens
-    # debugfile = 'debug/parser.out'
+    # debugfile = 'parser.out'
 
     precedence = (
         ('nonassoc', IFX),
@@ -36,19 +50,19 @@ class MyParser(Parser):
         'for_stmt',
         'assign_expr',
         'print_stmt',
-        'BREAK ";"',
-        'CONTINUE ";"',
+        'BREAK "(" INTNUM ")" ";"',
+        'CONTINUE "(" INTNUM ")" ";"',
         'RETURN expr ";"'
     )
     def stmt(self, p):
         try:
             if (p.BREAK):
-                return AST.BreakStatement(lineno=p.lineno)
+                return AST.BreakStatement(p[2], lineno=p.lineno)
         except:
             pass
         try:
             if (p.CONTINUE):
-                return AST.ContinueStatement(lineno=p.lineno)
+                return AST.ContinueStatement(p[2], lineno=p.lineno)
         except:
             pass
         try:
@@ -80,8 +94,6 @@ class MyParser(Parser):
                 else_body = p[6]
         except:
             pass
-
-        print(if_body, else_body)
 
         return AST.IfElseExpr(condition, if_body, else_body, lineno=p.lineno)
 
@@ -231,27 +243,3 @@ class MyParser(Parser):
     )
     def assign_expr(self, p):
         return AST.AssignExpr(p[0], p[1], p[2], p.lineno)
-
-
-
-if __name__ == '__main__':
-    lexer = MyScanner()
-    parser = MyParser()
-
-    # print("##### [TEST 1] #####")
-    # with open("z2/ex1.txt") as file:
-    #     data = file.read()
-    #     ast = parser.parse(lexer.tokenize(data))
-    #     ast.printTree()
-    #
-    # print("##### [TEST 2] #####")
-    # with open("z2/ex2.txt") as file:
-    #     data = file.read()
-    #     ast = parser.parse(lexer.tokenize(data))
-    #     ast.printTree()
-
-    print("##### [TEST 3] #####")
-    with open("z2/ex3.txt") as file:
-        data = file.read()
-        ast = parser.parse(lexer.tokenize(data))
-        ast.printTree()

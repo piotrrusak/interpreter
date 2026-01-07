@@ -1,13 +1,19 @@
-from MyScanner import MyScanner
-from MyParser import MyParser
-from SymbolTable import SymbolTable
-import AST
 import numpy as np
-from visit import *
+
+from src.my_scanner import MyScanner
+from src.my_parser import MyParser
+from src.symbol_table import SymbolTable
+
+import src.AST as AST
+from src.visit import *
 
 class Interpreter(object):
 
     def __init__(self):
+
+        self.lexer = MyScanner()
+        self.parser = MyParser()
+
         self.ops = {
             "+": lambda a, b: a + b,
             "-": lambda a, b: a - b,
@@ -35,6 +41,22 @@ class Interpreter(object):
         self.symbol_table = SymbolTable()
 
         self.loop_level = 0
+    
+    def __call__(self, filepath, **kwargs):
+        with open(filepath, "r") as f:
+            data = f.read()
+        
+        self.config = kwargs
+        
+        ast = self.parser.parse(self.lexer.tokenize(data))
+
+        exit_code, result = self.visit(ast)
+
+        if self.config["rp"]:
+            print(f"Exit code: {exit_code}, Result: {result}")
+        
+        return result
+
 
     @on('node')
     def visit(self, node):
@@ -43,14 +65,16 @@ class Interpreter(object):
     @when(AST.StatementsNode)
     def visit(self, node):
         for stmt in node.statements:
-            flag = self.visit(stmt)
-            if flag == 1 or flag == 2 or flag == 3:
-                return flag
-        return 0
+            temp = self.visit(stmt)
+            if isinstance(temp, tuple):
+                flag, _ = temp
+                if flag == 1 or flag == 2 or flag == 3:
+                    return temp
+        return (0, 0)
 
     @when(AST.BlankStatement)
     def visit(self, node):
-        return 0
+        return (0, 0)
 
     # ==================================================================================================================
     # STATEMENTS
@@ -69,7 +93,7 @@ class Interpreter(object):
 
         self.symbol_table.put(ref, value)
 
-        return 0
+        return (0, 0)
 
     @when(AST.ForLoop)
     def visit(self, node):
@@ -81,16 +105,21 @@ class Interpreter(object):
         instructions = node.instructions
 
         for i in range(start, end):
-            flag = self.visit(instructions)
-            if flag == 1:
-                return flag
-            elif flag == 2:
-                break
+            
+            temp = self.visit(instructions)
+            if isinstance(temp, tuple):
+                flag, _ = temp
+                if flag == 1:
+                    return flag
+                elif flag == 2:
+                    break
+                elif flag == 3:
+                    continue
 
             instructions = node.instructions
             self.symbol_table.put(ref, i+1)
 
-        return 0
+        return (0, 0)
 
     @when(AST.WhileLoop)
     def visit(self, node):
@@ -105,7 +134,7 @@ class Interpreter(object):
             condition = node.condition
             instructions = node.instructions
 
-        return 0
+        return (0, 0)
 
     @when(AST.IfElseExpr)
     def visit(self, node):
@@ -115,33 +144,37 @@ class Interpreter(object):
         else_instructions = node.else_instructions
 
         if self.visit(condition):
-            flag = self.visit(if_instructions)
-            if flag == 1 or flag == 2 or flag == 3:
-                return flag
+            temp = self.visit(if_instructions)
+            if isinstance(temp, tuple):
+                flag, _ = temp
+                if flag == 1 or flag == 2 or flag == 3:
+                    return temp
         else:
-            flag = self.visit(else_instructions)
-            if flag == 1 or flag == 2 or flag == 3:
-                return flag
+            temp = self.visit(else_instructions)
+            if isinstance(temp, tuple):
+                flag, _ = temp
+                if flag == 1 or flag == 2 or flag == 3:
+                    return temp
 
-        return 0
+        return (0, 0)
 
     @when(AST.Print)
     def visit(self, node):
         value = self.visit(node.value)
-        print("Print: ", value)
+        if self.config["pp"]:
+            print("Print: ", value)
 
     @when(AST.ReturnStatement)
     def visit(self, node):
-        print(f"Return: ", self.visit(node.value))
-        return 1
+        return (1, self.visit(node.value))
 
     @when(AST.BreakStatement)
     def visit(self, node):
-        return 2
+        return (2, self.visit(node.value))
 
     @when(AST.ContinueStatement)
     def visit(self, node):
-        return 3
+        return (3, self.visit(node.value))
 
     # ==================================================================================================================
     # EXPRESSIONS
@@ -227,14 +260,14 @@ class Interpreter(object):
 
         size = self.visit(node.size)
 
-        return np.ones(size)
+        return np.ones((size, size))
 
     @when(AST.ZerosFunc)
     def visit(self, node):
 
         size = self.visit(node.size)
 
-        return np.zeros(size)
+        return np.zeros((size, size))
 
     @when(AST.NegationRef)
     def visit(self, node):
@@ -242,53 +275,3 @@ class Interpreter(object):
         value = self.visit(node.value)
 
         return (-1) * value
-
-if __name__ == '__main__':
-
-    EXAMPLES = [
-        "ex1",
-        # "ex2",
-        # "ex3",
-        # "ex4"
-    ]
-
-    for example in EXAMPLES:
-        with open(f"examples/{example}", "r") as f:
-
-            print(f"+++++++++++++++++++++++++++++++")
-            print(f"START {example}")
-            print(f"+++++++++++++++++++++++++++++++")
-
-            data = f.read()
-
-            lexer = MyScanner()
-            parser = MyParser()
-            interpreter = Interpreter()
-
-            print(f"+++++++++++++++++++++++++++++++")
-            print(f"TOKENS")
-            print(f"+++++++++++++++++++++++++++++++")
-
-            tokens = lexer.tokenize(data)
-
-            for token in tokens:
-                print(f"({token.lineno}): {token.type}({token.value})")
-
-            ast = parser.parse(lexer.tokenize(data))
-
-            print(f"+++++++++++++++++++++++++++++++")
-            print(f"AST")
-            print(f"+++++++++++++++++++++++++++++++")
-
-            ast.printTree()
-
-            print(f"+++++++++++++++++++++++++++++++")
-            print(f"OUTPUT")
-            print(f"+++++++++++++++++++++++++++++++")
-
-            print(interpreter.visit(ast))
-            print(ast)
-
-            print(f"+++++++++++++++++++++++++++++++")
-            print(f"END")
-            print(f"+++++++++++++++++++++++++++++++")
