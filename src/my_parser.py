@@ -1,9 +1,9 @@
 from sly import Parser
 
 
-from src.my_scanner import MyScanner
-import src.AST as AST
-import src.tree_printer
+from my_scanner import MyScanner
+import AST as AST
+import tree_printer
 
 class MyParser(Parser):
 

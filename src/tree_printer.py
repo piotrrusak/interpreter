@@ -1,6 +1,6 @@
 from __future__ import print_function
 
-import src.AST as AST
+import AST as AST
 
 
 def addToClass(cls):

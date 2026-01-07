@@ -1,8 +1,8 @@
 import click
 
-from src.my_scanner import MyScanner
-from src.my_parser import MyParser
-from src.interpreter import Interpreter
+from my_scanner import MyScanner
+from my_parser import MyParser
+from interpreter import Interpreter
 
 @click.group()
 def cli():

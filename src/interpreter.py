@@ -1,11 +1,11 @@
 import numpy as np
 
-from src.my_scanner import MyScanner
-from src.my_parser import MyParser
-from src.symbol_table import SymbolTable
+from my_scanner import MyScanner
+from my_parser import MyParser
+from symbol_table import SymbolTable
 
-import src.AST as AST
-from src.visit import *
+import AST as AST
+from visit import *
 
 class Interpreter(object):
 

@@ -1,6 +1,5 @@
 from sly import Lexer
 
-
 class MyScanner(Lexer):
     def __init__(self):
         self.nesting_level = 0
